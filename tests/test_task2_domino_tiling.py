@@ -11,9 +11,9 @@ Test cases
     3 x 3   (0, 0), (0, 1)   Impossible, empty domino list
     4 x 4   (0, 0), (1, 1)   Impossible, same-color missing squares
 
-The successful cases check the domino count and confirm that each placement
-covers two orthogonally adjacent squares. Every remaining square must appear
-exactly once. The odd-board and same-color cases must both return
+The successful cases check that the flat list has two coordinates per domino
+and that each consecutive pair covers orthogonally adjacent squares. Every
+remaining square must appear exactly once. Both negative cases return
 ``(False, [])``.
 
 Run from the repository root with
@@ -33,11 +33,11 @@ class DominoTilingTests(unittest.TestCase):
         possible, dominoes = tileDominoes(n, missing1, missing2)
 
         self.assertTrue(possible)
-        self.assertEqual(len(dominoes), expected_count)
+        self.assertEqual(len(dominoes), 2 * expected_count)
         uncovered = {(row, col) for row in range(n) for col in range(n)}
         uncovered.difference_update((missing1, missing2))
 
-        for first, second in dominoes:
+        for first, second in zip(dominoes[::2], dominoes[1::2]):
             r1, c1 = first
             r2, c2 = second
             self.assertEqual(abs(r1 - r2) + abs(c1 - c2), 1)

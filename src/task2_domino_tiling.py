@@ -6,8 +6,8 @@ remaining squares can be covered completely by non-overlapping 2 x 1 dominoes
 using Brute Force exhaustive search.
 
 Representation:
-    Each domino in the returned list is represented as a pair of adjacent
-    (row, col) coordinates: ((r1, c1), (r2, c2)).
+    The returned list is flat. Every two consecutive (row, col) coordinates
+    represent the adjacent cells of one domino.
 
 Time Complexity:  O(2^(n^2 / 2)) worst-case exhaustive search over domino orientations.
 Space Complexity: O(n^2) for the board and recursion stack.
@@ -21,7 +21,7 @@ Domino = Tuple[Cell, Cell]
 
 def tileDominoes(
     n: int, missing1: Cell, missing2: Cell
-) -> Tuple[bool, List[Domino]]:
+) -> Tuple[bool, List[Cell]]:
     """Exhaustively search for a valid 2 x 1 domino tiling of an n x n board.
 
     Args:
@@ -32,8 +32,8 @@ def tileDominoes(
     Returns:
         A tuple (possible, dominoes):
             - possible: True if a complete tiling exists, False otherwise.
-            - dominoes: List of placed dominoes [((r1, c1), (r2, c2)), ...] if possible,
-              else empty list [].
+            - dominoes: Flat list of covered coordinates if possible, otherwise [].
+              Entries at indices 2*i and 2*i+1 form domino i.
     """
     if not (2 <= n <= 8):
         raise ValueError(f"Board size n must satisfy 2 <= n <= 8, got {n}.")
@@ -91,5 +91,5 @@ def tileDominoes(
         return False
 
     if backtrack(0):
-        return True, dominoes
+        return True, [cell for domino in dominoes for cell in domino]
     return False, []
