@@ -20,6 +20,8 @@ eed461-algorithms-project/
 │   ├── task7_poisoned_wine.py         # Divide and Conquer
 │   └── task8_colored_tromino.py       # Divide and Conquer
 ├── tests/
+│   ├── test_task2_domino_tiling.py
+│   ├── test_task3_security_switches.py
 │   └── run_all_tests.py               # Automated test suite (26 verified test cases)
 └── docs/
     ├── EED461_Project_Report.md       # Deliverable 2: PDF Report content
@@ -27,6 +29,15 @@ eed461-algorithms-project/
 ```
 
 ## Running the Automated Test Suite
+
+Run Task 2 and Task 3 independently from the repository root.
+
+```bash
+python3 -m unittest -v tests.test_task2_domino_tiling
+python3 -m unittest -v tests.test_task3_security_switches
+```
+
+Run the full project harness after all task modules have been integrated.
 
 ```bash
 python tests/run_all_tests.py
