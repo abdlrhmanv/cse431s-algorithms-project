@@ -30,8 +30,13 @@ Iterative Improvement Formulation:
              ex(s) >= 1 to u.
            - Reversing all edges along this augmenting path flips the color of
              every point on the path, leaves all intermediate vertices' excesses
-             unchanged, and strictly decreases Phi by at least 2.
-        3. Terminate when Phi == 0 (guaranteed in at most n iterations).
+             unchanged, changes the path start's excess by -2 and end's excess
+             by +2, and strictly decreases Phi by at least 1 (between 1 and 4:
+             an endpoint with |ex| == 2 drops max(0, |ex| - 1) from 1 to 0,
+             |ex| >= 3 drops it by 2, and |ex| == 1 flips sign with 0 change).
+        3. Terminate when Phi == 0. Each augmentation also decreases
+           sum_{v in X U Y} floor(|ex(v)| / 2) by 1 or 2 from an initial value
+           of sum_v floor(deg(v) / 2) <= n, guaranteeing at most n iterations.
 
 Time Complexity:  O(n^2) worst-case (at most n iterations, each BFS takes O(n)).
 Space Complexity: O(n) for graph adjacency lists and BFS queues.
