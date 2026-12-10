@@ -51,10 +51,8 @@ def tileDominoes(
     if (r1 + c1) % 2 == (r2 + c2) % 2:
         return False, []
 
-    # Odd n leaves n^2 - 2 (odd) squares, which cannot be partitioned into pairs.
-    # For small odd n (n == 3), we still let brute force verify directly if desired,
-    # while for larger odd n parity guarantees impossibility immediately.
-    if n > 3 and (n * n - 2) % 2 != 0:
+    # An odd board size leaves an odd number of squares after removing two.
+    if n % 2 != 0:
         return False, []
 
     board = [[False] * n for _ in range(n)]

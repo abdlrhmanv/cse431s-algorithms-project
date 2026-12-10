@@ -1,7 +1,7 @@
 """Task 2 — Domino Tiling tests (Brute Force).
 
 Each case calls ``tileDominoes(n, missing1, missing2)`` with zero-based
-``(row, column)`` coordinates for two distinct squares of opposite colors.
+``(row, column)`` coordinates for two distinct missing squares.
 
 Test cases
     Board   Missing squares   Expected result
@@ -9,10 +9,11 @@ Test cases
     4 x 4   (0, 1), (3, 1)   Possible, 7 dominoes
     8 x 8   (0, 0), (7, 6)   Possible, 31 dominoes (largest allowed board)
     3 x 3   (0, 0), (0, 1)   Impossible, empty domino list
+    4 x 4   (0, 0), (1, 1)   Impossible, same-color missing squares
 
 The successful cases check the domino count and confirm that each placement
 covers two orthogonally adjacent squares. Every remaining square must appear
-exactly once. The 3 x 3 case leaves seven squares, so it must return
+exactly once. The odd-board and same-color cases must both return
 ``(False, [])``.
 
 Run from the repository root with
@@ -58,3 +59,6 @@ class DominoTilingTests(unittest.TestCase):
 
     def test_3x3_board_cannot_be_tiled(self) -> None:
         self.assertEqual(tileDominoes(3, (0, 0), (0, 1)), (False, []))
+
+    def test_same_color_missing_squares_cannot_be_tiled(self) -> None:
+        self.assertEqual(tileDominoes(4, (0, 0), (1, 1)), (False, []))
