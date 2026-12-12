@@ -1,4 +1,4 @@
-"""Task 2 — Domino Tiling tests (Brute Force).
+"""Task 2 — Domino Tiling tests.
 
 Each case calls ``tileDominoes(n, missing1, missing2)`` with zero-based
 ``(row, column)`` coordinates for two distinct missing squares.

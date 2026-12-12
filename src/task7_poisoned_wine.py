@@ -1,50 +1,25 @@
-"""Task 7 — Poisoned Wine (Required Technique: Divide and Conquer).
+"""Task 7 — Poisoned Wine.
+
+Technique:
+    Multiway divide and conquer.
 
 Problem:
-    - 1,000 wine barrels (0-based indices 0..999), exactly 1 is poisoned.
-    - Poison causes death EXACTLY 30 days after tasting.
-    - Feast is in 5 weeks (35 days).
-    - Determine whether 'testers' testers can identify the poisoned barrel in
-      time (specifically 10 testers and 8 testers), and construct both the
-      testing schedule and decoder using Divide and Conquer.
+    In the scheduling puzzle, identify one unknown barrel among 1,000
+    from delayed outcomes by the day-35 deadline.
 
-Divide and Conquer Strategy (Multi-Way Recursive Partitioning):
-    Because the feast is on Day 35 and poison acts in exactly 30 days, we have
-    up to MAX_TASTING_DAYS = 5 tasting days: Days 0, 1, 2, 3, 4 (producing
-    observable deaths on Days 30, 31, 32, 33, 34 — all strictly before the
-    feast on Day 35).
+Algorithm:
+    A schedule with d days has d + 1 outcomes per tester, including no
+    signal. Choose the smallest d whose outcome capacity covers all barrel
+    IDs. Recursively split the current interval into d + 1 groups at
+    each level. The decoder applies the same partitions in order and
+    follows the group indicated by each outcome. Empty groups identify
+    inconsistent outcomes. Ten testers need one day and eight need two
+    under the puzzle assumptions.
 
-    If we use d tasting days (1 <= d <= 5), each tester has B = d + 1 mutually
-    exclusive observable outcomes:
-      - Group 0: survives past Day 30 + (d - 1)  (does not drink from Group 0)
-      - Group g (1 <= g <= d): dies on Day 30 + (g - 1) (drinks Group g on Day g - 1)
-
-    With T testers, B-way Divide and Conquer can distinguish up to B^T barrels:
-      - T = 10: d = 1 day (Day 0 only) -> B = 2 -> 2^10 = 1,024 >= 1,000 (Possible!)
-                Binary Divide and Conquer (halving at each tester).
-      - T = 8:  d = 1 day is insufficient (2^8 = 256 < 1,000),
-                BUT d = 2 days (Days 0 & 1, results by Day 31) -> B = 3 ->
-                3^8 = 6,561 >= 1,000 (Possible! Ternary Divide and Conquer).
-      - T <= 3: Even with all 5 tasting days (B = 6), 6^3 = 216 < 1,000 (Impossible!).
-
-    Schedule Construction (Divide and Conquer):
-        assign(lo, hi, tester_idx) partitions [lo, hi] into B nearly-equal
-        contiguous sub-intervals [s_0, e_0], ..., [s_{B-1}, e_{B-1}].
-        For g = 1..d, tester 'tester_idx' tastes all barrels in [s_g, e_g] on
-        Day (g - 1). Then recursively conquer each sub-interval with tester_idx + 1.
-
-    Decoder (Divide and Conquer):
-        Given outcomes[t] = death_day (30..30+d-1) or None (survived):
-        Starting with [lo, hi] = [0, 999], for each tester t = 0..T-1, compute
-        the exact same B-way partition of [lo, hi] and select the sub-interval
-        matching outcomes[t]. After T divisions, lo == hi is the poisoned barrel!
-
-Time Complexity:
-    - Schedule construction: O(N * T) where N = 1,000 barrels, T = testers.
-    - Decoder:               O(T * B) = O(T) per query (since B <= 6).
-Space Complexity:
-    - Schedule storage:      O(N * T) worst-case across all tester-day lists.
-    - Decoder:               O(1) auxiliary space.
+Complexity:
+    For N barrels and T testers, construction takes O(N * T) time and
+    schedule space with a fixed maximum number of outcomes per tester.
+    Each decode takes O(T) time and O(1) auxiliary space.
 """
 
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
@@ -78,20 +53,17 @@ def _partition_range(lo: int, hi: int, parts: int) -> List[Tuple[int, int]]:
 def designWineTests(
     testers: int,
 ) -> Tuple[bool, Optional[Schedule], Optional[Decoder]]:
-    """Design a Divide-and-Conquer wine testing schedule and decoder for 1,000 barrels.
+    """Build a schedule and decoder for the 1,000-barrel puzzle.
 
     Args:
-        testers: Number of available wine testers.
+        testers: Number of available testers.
 
     Returns:
-        A tuple (possible, schedule, decoder):
-            - possible: True if 'testers' can identify the poisoned barrel before
-              the Day 35 feast, False otherwise.
-            - schedule: Nested dict schedule[tester_id][day] -> list of barrel IDs
-              (0-based), or None if impossible.
-            - decoder: Function taking outcomes[0..testers-1] (death day int or
-              None if survived) and returning the 0-based poisoned barrel index,
-              or None if impossible.
+        (possible, schedule, decoder). The schedule maps zero-based tester
+    indices to dictionaries keyed by zero-based days. The decoder accepts
+    one outcome per tester, either an integer day or None, and returns a
+        zero-based barrel index. If capacity is insufficient, both the schedule
+        and decoder are None.
     """
     if testers <= 0:
         return False, None, None
@@ -139,16 +111,16 @@ def designWineTests(
 
         Returns:
             The 0-based index (0..999) of the poisoned barrel.
+
+        Raises:
+            ValueError: The outcomes do not match any barrel in the schedule.
         """
         if len(outcomes) != testers:
             raise ValueError(f"Expected {testers} outcomes, got {len(outcomes)}.")
 
         lo, hi = 0, TOTAL_BARRELS - 1
-        for t in range(testers):
-            if lo == hi:
-                break
+        for tester_idx, death_day in enumerate(outcomes):
             intervals = _partition_range(lo, hi, branching)
-            death_day = outcomes[t]
             if death_day is None:
                 group = 0
             else:
@@ -158,6 +130,8 @@ def designWineTests(
                         f"Invalid death day {death_day} for {days_needed} tasting day(s)."
                     )
             lo, hi = intervals[group]
+            if lo > hi:
+                raise ValueError(f"No barrel matches the outcomes through tester {tester_idx}.")
 
         return lo
 

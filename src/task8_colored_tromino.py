@@ -1,39 +1,28 @@
-"""Task 8 — Colored Tromino Tiling (Required Technique: Divide and Conquer).
+"""Task 8 — Colored Tromino Tiling.
 
-Given a 2^n x 2^n board (n > 1) with one missing cell (missingRow, missingCol),
-tile every remaining square with non-overlapping L-shaped trominoes using ONLY
-3 colors ('R', 'G', 'B') such that no two edge-adjacent trominoes share a color.
+Technique:
+    Divide and conquer with a three-color assignment.
 
-Divide and Conquer Tiling + 3-Coloring Theorem:
-    1. Tiling (Classic Divide and Conquer):
-       - Base case (2 x 2): Place 1 leaf tromino covering the 3 non-missing cells.
-       - Recursive step (size 2^k x 2^k, k >= 2):
-         Divide into 4 quadrants of size 2^(k-1) x 2^(k-1). Place 1 central
-         tromino covering the 3 inner corners of the quadrants that do NOT
-         contain the missing cell, then recursively tile all 4 quadrants.
+Problem:
+    Cover a 2^n-by-2^n board with one missing cell using L-trominoes.
+    Trominoes that share an edge must have different colors.
 
-    2. Exact 3-Coloring Proof (Zero Conflicts Guaranteed):
-       - Color EVERY central (non-leaf, level k >= 2) tromino 'R'.
-         Proof that no two central trominoes share an edge:
-           A central tromino at level k >= 2 sits around center (a, b) where
-           a, b are odd multiples of 2^(k-1), occupying a subset of
-           {a - 1, a} x {b - 1, b}.
-           * If two central trominoes are at the same level k, their centers
-             differ by at least 2^k >= 4 in row or column -> Manhattan distance >= 3.
-           * If they are at different levels j != k, their centers have
-             different 2-adic valuations in BOTH coordinates, so |a - c| >= 2
-             and |b - d| >= 2 -> Manhattan distance >= 2 (at most corner-touching).
-           Hence NO two central trominoes EVER share an edge!
-       - Every remaining tromino is a leaf tromino living completely inside a
-         single 2 x 2 block (br, bc) = (top // 2, left // 2).
-       - Color each leaf tromino by checkerboard parity of its 2 x 2 block:
-           'G' if (br + bc) % 2 == 0, else 'B'.
-       - Since same-parity 2 x 2 blocks never share an edge, and central
-         trominoes use 'R' (distinct from 'G' and 'B'), NO two edge-adjacent
-         trominoes EVER share a color!
+Algorithm:
+    The base case fills the three available cells of a 2-by-2 block.
+    In a larger board, place a red tromino on the three inner corners
+    outside the quadrant with the missing cell. Treat the three covered
+    corners as missing and recurse on the four quadrants.
 
-Time Complexity:  Theta(4^n) = Theta(N^2) where N = 2^n (optimal, linear in board cells).
-Space Complexity: Theta(4^n) for the output list of (4^n - 1) / 3 trominoes (O(n) stack).
+    Each central tromino lies in a 2-by-2 region around its split point.
+    Split points at the same recursion level differ by at least four cells
+    in one coordinate. At different non-leaf levels, their coordinates
+    differ by at least two in both directions. Thus central trominoes share
+    no edge. Each remaining tromino lies within one 2-by-2 block. Color
+    those blocks green or blue by checkerboard parity.
+
+Complexity:
+    Theta(4^n) time and output space for (4^n - 1) / 3 trominoes,
+    with O(n) additional recursion stack space.
 """
 
 from dataclasses import dataclass
@@ -51,16 +40,19 @@ class Tromino:
 
 
 def tileTromino(n: int, missingRow: int, missingCol: int) -> List[Tromino]:
-    """Tile a 2^n x 2^n board with 1 missing cell using 3-colored L-trominoes.
+    """Tile the board and return the three cells and color of each piece.
 
     Args:
-        n: Exponent determining board size 2^n x 2^n (n > 1).
-        missingRow: 0-based row of the missing square (0 <= missingRow < 2^n).
-        missingCol: 0-based column of the missing square (0 <= missingCol < 2^n).
+        n: Board-size exponent, greater than one.
+        missingRow: Zero-based row of the missing cell.
+        missingCol: Zero-based column of the missing cell.
 
     Returns:
-        List of Tromino objects (each containing 3 (row, col) cells and a color
-        in {'R', 'G', 'B'}) forming a valid 3-colored tiling.
+        A list of Tromino instances, each with three (row, column) coordinates
+        and a color from 'R', 'G', and 'B'.
+
+    Raises:
+        ValueError: n is too small or the missing cell is out of bounds.
     """
     if n <= 1:
         raise ValueError(f"Board exponent n must satisfy n > 1, got {n}.")

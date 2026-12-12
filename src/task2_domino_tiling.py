@@ -1,16 +1,24 @@
-"""Task 2 — Domino Tiling (Required Technique: Brute Force).
+"""Task 2 — Domino Tiling.
 
-Consider an n x n chessboard (2 <= n <= 8) with two missing squares of
-opposite colors (0-based row and column indices). Determine whether the
-remaining squares can be covered completely by non-overlapping 2 x 1 dominoes
-using Brute Force exhaustive search.
+Technique:
+    Brute force with backtracking.
 
-Representation:
-    The returned list is flat. Every two consecutive (row, col) coordinates
-    represent the adjacent cells of one domino.
+Problem:
+    Cover the remaining cells of an n-by-n board with two missing cells
+    using non-overlapping 2-by-1 dominoes.
 
-Time Complexity:  O(2^(n^2 / 2)) worst-case exhaustive search over domino orientations.
-Space Complexity: O(n^2) for the board and recursion stack.
+Algorithm:
+    Reject odd-sized boards and holes of the same chessboard color. Pick
+    the first uncovered cell in row-major order. Try a horizontal domino
+    to its right, then a vertical one below it. A failed recursive call
+    restores the cells before trying the other orientation. Cells above
+    and to the left have already been covered or removed.
+
+Complexity:
+    With d = (n^2 - 2) / 2 placements on an even board, the search tree
+    has O(2^d) nodes. Scanning at most n^2 cells per node gives a
+    conservative O(n^2 * 2^d) time bound. Space is O(n^2) for the board,
+    recursion stack, and output.
 """
 
 from typing import List, Tuple
@@ -22,18 +30,19 @@ Domino = Tuple[Cell, Cell]
 def tileDominoes(
     n: int, missing1: Cell, missing2: Cell
 ) -> Tuple[bool, List[Cell]]:
-    """Exhaustively search for a valid 2 x 1 domino tiling of an n x n board.
+    """Find one complete domino tiling of the cells that remain.
 
     Args:
-        n: Board dimension (2 <= n <= 8).
-        missing1: 0-based (row, col) of first missing square.
-        missing2: 0-based (row, col) of second missing square.
+        n: Board dimension, from 2 through 8.
+        missing1: Zero-based (row, column) of the first missing cell.
+        missing2: Zero-based (row, column) of the second missing cell.
 
     Returns:
-        A tuple (possible, dominoes):
-            - possible: True if a complete tiling exists, False otherwise.
-            - dominoes: Flat list of covered coordinates if possible, otherwise [].
-              Entries at indices 2*i and 2*i+1 form domino i.
+        (possible, dominoes). Coordinates at indices 2*i and 2*i + 1 form
+        domino i in the flat list. An impossible tiling returns (False, []).
+
+    Raises:
+        ValueError: The board size or either coordinate is out of bounds.
     """
     if not (2 <= n <= 8):
         raise ValueError(f"Board size n must satisfy 2 <= n <= 8, got {n}.")

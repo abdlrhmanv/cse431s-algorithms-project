@@ -1,76 +1,59 @@
-"""Test Runner for Task 6 — Killing Squares (Dynamic Programming).
+"""Task 6 — Killing Squares tests.
 
-Executes test cases for breakAllSquares, validates every output with an
-independent verifier, and prints formatted results.
+Compare with known minimum counts for boards from 1x1 through 5x5 and
+verify that every square perimeter includes a removed toothpick.
 """
 
-import os
 import sys
-from typing import List, Tuple
+import unittest
+from pathlib import Path
 
-# Ensure project root is on sys.path
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src import breakAllSquares
-
-
-# ---------------------------------------------------------------------------
-# Independent Verifier for Task 6
-# ---------------------------------------------------------------------------
-
-def verify_killing_squares(n: int, removed: List[Tuple[int, int]], expected_opt: int) -> None:
-    assert len(removed) == expected_opt, f"Expected optimal {expected_opt}, got {len(removed)}"
-    removed_set = set(removed)
-    assert len(removed_set) == len(removed), "Duplicate toothpicks in output"
-    # Verify every square of every size 1..n has at least one removed perimeter toothpick
-    for size in range(1, n + 1):
-        for r in range(n - size + 1):
-            for c in range(n - size + 1):
-                perim = []
-                for k in range(size):
-                    perim.append((2 * r, 2 * (c + k) + 1))
-                    perim.append((2 * (r + size), 2 * (c + k) + 1))
-                    perim.append((2 * (r + k) + 1, 2 * c))
-                    perim.append((2 * (r + k) + 1, 2 * (c + size)))
-                assert any(tp in removed_set for tp in perim), (
-                    f"Square size={size} at ({r},{c}) is still intact!"
-                )
+from src.task6_killing_squares import breakAllSquares
 
 
-# ---------------------------------------------------------------------------
-# Main Test Runner for Task 6
-# ---------------------------------------------------------------------------
-
-def banner(title: str) -> None:
-    print("\n" + "=" * 78)
-    print(f"  {title}")
-    print("=" * 78)
-
-
-def run_task6() -> None:
-    passed = 0
-
-    banner("TASK 6 — Killing Squares (Dynamic Programming)")
-    t6_cases = [
-        ("Case 1 (Base: 1x1 grid)", 1, 1),
-        ("Case 2 (Standard: 2x2 grid)", 2, 3),
-        ("Case 3 (Standard: 3x3 grid)", 3, 6),
-        ("Case 4 (Complex/Boundary: 4x4 grid)", 4, 9),
-    ]
-    for label, n, expected_opt in t6_cases:
+class KillingSquaresTests(unittest.TestCase):
+    def assert_valid_removals(self, n: int, expected_count: int) -> None:
+        """Verify minimum size, unique toothpicks, and broken perimeters."""
         removed = breakAllSquares(n)
-        verify_killing_squares(n, removed, expected_opt)
-        print(f"  {label}")
-        print(f"    Input : n={n}")
-        print(f"    Output: count={len(removed)}, removedToothpicks={removed}  [PASS]")
-        passed += 1
+        removed_set = set(removed)
+        self.assertEqual(len(removed), expected_count)
+        self.assertEqual(len(removed_set), len(removed))
 
-    print("\n" + "=" * 78)
-    print(f"  ALL {passed} TASK 6 TEST CASES PASSED WITH INDEPENDENT VERIFICATION!")
-    print("=" * 78)
+        for size in range(1, n + 1):
+            for row in range(n - size + 1):
+                for col in range(n - size + 1):
+                    perimeter = set()
+                    for offset in range(size):
+                        perimeter.add((2 * row, 2 * (col + offset) + 1))
+                        perimeter.add((2 * (row + size), 2 * (col + offset) + 1))
+                        perimeter.add((2 * (row + offset) + 1, 2 * col))
+                        perimeter.add((2 * (row + offset) + 1, 2 * (col + size)))
+                    self.assertTrue(
+                        removed_set & perimeter,
+                        f"Square size={size} at ({row}, {col}) is still intact",
+                    )
+
+        print(f"Task 6: {n}x{n} board, {len(removed)} removals")
+        print(f"  Removed toothpicks: {removed}")
+
+    def test_one_by_one_board(self) -> None:
+        self.assert_valid_removals(1, 1)
+
+    def test_two_by_two_board(self) -> None:
+        self.assert_valid_removals(2, 3)
+
+    def test_three_by_three_board(self) -> None:
+        self.assert_valid_removals(3, 6)
+
+    def test_four_by_four_board(self) -> None:
+        self.assert_valid_removals(4, 9)
+
+    def test_five_by_five_board(self) -> None:
+        self.assert_valid_removals(5, 14)
 
 
 if __name__ == "__main__":
-    run_task6()
+    unittest.main(verbosity=2)

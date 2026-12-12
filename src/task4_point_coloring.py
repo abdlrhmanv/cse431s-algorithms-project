@@ -1,45 +1,33 @@
-"""Task 4 — Point Coloring (Required Technique: Iterative Improvement).
+"""Task 4 — Point Coloring.
 
-Given n distinct 2D points, color each point 'B' (black) or 'W' (white) so that
-on every horizontal line (constant y) and every vertical line (constant x),
-the counts of 'B' and 'W' differ by at most 1.
+Technique:
+    Iterative improvement.
 
-Iterative Improvement Formulation:
-    Model points as edges of a bipartite graph G = (X U Y, E), where each
-    distinct x-coordinate is a vertex in X, each distinct y-coordinate is a
-    vertex in Y, and point i = (x_i, y_i) is edge e_i connecting x_i and y_i.
+Problem:
+    Color distinct points black or white so that on every horizontal and
+    vertical line the two color counts differ by at most one.
 
-    Orient every 'B' edge from X -> Y and every 'W' edge from Y -> X.
-    For every vertex v in X U Y, define its signed imbalance (excess):
-        ex(v) = out_degree(v) - in_degree(v)
-    Note:
-        - For x in X: ex(x) = count_B(x) - count_W(x)
-        - For y in Y: ex(y) = count_W(y) - count_B(y)
-    Thus a coloring is valid iff |ex(v)| <= 1 for all v in X U Y.
+Algorithm:
+    Use a bipartite graph with one vertex for each distinct x or y coordinate
+    and one edge for each point. Orient black edges from x to y and white
+    edges from y to x. The excess of a vertex is its out-degree minus its
+    in-degree. A valid coloring has absolute excess at most one everywhere.
 
-    Objective (Potential) Function to Minimize:
-        Phi = sum_{v in X U Y} max(0, |ex(v)| - 1)
+    Start with all edges black. A vertex with excess >= 2 uses a forward BFS
+    to reach a vertex with excess <= -1. A vertex with excess <= -2 uses a
+    reverse BFS to reach a vertex with excess >= 1. Such a path exists:
+    the set reachable in the chosen direction has no boundary edges in
+    that direction, so the total excess there cannot share the sign of the
+    starting excess unless a vertex with the opposite sign is reachable.
 
-    Iterative Improvement Loop:
-        1. Start with an initial feasible assignment (all points colored 'B').
-        2. While there exists a vertex u with |ex(u)| >= 2:
-           - If ex(u) >= 2: run BFS along directed edges from u to find a
-             shortest simple directed path to any vertex t with ex(t) <= -1.
-           - If ex(u) <= -2: run reverse BFS along incoming edges from u to
-             find a shortest simple directed path from any vertex s with
-             ex(s) >= 1 to u.
-           - Reversing all edges along this augmenting path flips the color of
-             every point on the path, leaves all intermediate vertices' excesses
-             unchanged, changes the path start's excess by -2 and end's excess
-             by +2, and strictly decreases Phi by at least 1 (between 1 and 4:
-             an endpoint with |ex| == 2 drops max(0, |ex| - 1) from 1 to 0,
-             |ex| >= 3 drops it by 2, and |ex| == 1 flips sign with 0 change).
-        3. Terminate when Phi == 0. Each augmentation also decreases
-           sum_{v in X U Y} floor(|ex(v)| / 2) by 1 or 2 from an initial value
-           of sum_v floor(deg(v) / 2) <= n, guaranteeing at most n iterations.
+    Reverse the path to flip its colors. Internal excesses stay the same,
+    the start loses two and the end gains two. The sum of
+    floor(abs(excess) / 2) decreases by at least one and starts at most n.
+    When no vertex needs repair, the coloring is valid.
 
-Time Complexity:  O(n^2) worst-case (at most n iterations, each BFS takes O(n)).
-Space Complexity: O(n) for graph adjacency lists and BFS queues.
+Complexity:
+    O(n^2) time for at most n augmentations, each taking O(n) time.
+    O(n) space for the graph, queues, and output.
 """
 
 from collections import deque
@@ -49,14 +37,17 @@ Point = Tuple[int, int]
 
 
 def colorPoints(n: int, points: Sequence[Point]) -> List[str]:
-    """Color n distinct 2D points 'B' or 'W' with balanced rows and columns.
+    """Color points so each horizontal and vertical line is balanced.
 
     Args:
-        n: Number of distinct points.
-        points: Sequence of (x, y) integer coordinates of length n.
+        n: Number of points.
+        points: Sequence of n distinct (x, y) integer coordinates.
 
     Returns:
-        List of n characters ('B' or 'W'), where index i is the color of points[i].
+        A list of n 'B' or 'W' labels in the same order as the input points.
+
+    Raises:
+        ValueError: n differs from the number of points.
     """
     if n != len(points):
         raise ValueError(f"Expected {n} points, got {len(points)}.")
