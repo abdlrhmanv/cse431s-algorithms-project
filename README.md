@@ -1,8 +1,10 @@
-# EED461: Design and Analysis of Algorithms (2026/2027)
+# CSE431s (UG2023) - Design and Analysis of Algorithms
 
 **Ain Shams University — Faculty of Engineering — Computer Engineering and Software Systems Program**
 
-This repository contains the Python implementations and test cases for all eight tasks of the EED461 project.
+This repository contains the Python implementations and test cases for all eight tasks of the 2026/2027 course project.
+
+[Course on LMS](https://lms.eng.asu.edu.eg/course/view.php?id=20537#section-6)
 
 ## Project Structure
 
