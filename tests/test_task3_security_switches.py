@@ -1,4 +1,4 @@
-"""Task 3 — Security Switches tests (Decrease and Conquer).
+"""Task 3 — Security Switches tests.
 
 Each case calls ``turnOffSwitches(n)`` for a row of ``n`` switches that start
 on and are indexed from zero, left to right. The solver returns the minimum

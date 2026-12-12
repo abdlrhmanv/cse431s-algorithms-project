@@ -1,45 +1,42 @@
-"""Task 3 — Security Switches (Required Technique: Decrease and Conquer).
+"""Task 3 — Security Switches.
 
-A row of n security switches (0-based indices 0..n-1, left to right) starts
-all ON.
-Rules:
-    - The rightmost switch (index n - 1) may be toggled at any time.
-    - Switch i (0 <= i < n - 1) may be toggled ONLY when switch (i + 1) is ON
-      and all switches (i + 2 .. n - 1) are OFF.
-    - Only one switch may be toggled per move.
+Technique:
+    Decrease and conquer.
 
-Decrease and Conquer Recurrence (Chinese Rings / Baguenaudier):
-    To turn off the rightmost k switches (starting at index start = n - k):
-      - k == 0: do nothing.
-      - k == 1: toggle (n - 1).
-      - k == 2: toggle (n - 2), then toggle (n - 1).
-      - k >= 3:
-          1. turnOff(k - 2)  -> switches [n-k+2 .. n-1] become OFF, (n-k+1) stays ON.
-          2. toggle(n - k)   -> legally turns switch (n - k) OFF.
-          3. turnOn(k - 2)   -> restores switches [n-k+2 .. n-1] to ON.
-          4. turnOff(k - 1)  -> recursively turns off the remaining (k - 1) switches.
+Problem:
+    Turn all switches off using the fewest moves. The rightmost switch can
+    flip freely. Another switch can flip only when its immediate right
+    neighbor is on and all switches farther right are off.
 
-Move Count Recurrence:
-    M(0) = 0, M(1) = 1, M(2) = 2,
-    M(k) = M(k - 1) + 2 * M(k - 2) + 1 = floor((2^(k + 1) - 1) / 3).
+Algorithm:
+    To turn off the rightmost k switches with k >= 3, turn off the last
+    k - 2, flip switch n - k, restore the last k - 2, then turn off the
+    remaining k - 1. Turning switches on reverses the corresponding
+    sequence. For two switches the leftmost flips first when turning off.
 
-Time Complexity:  Theta(2^n)
-Space Complexity: Theta(2^n) for the output toggle list (O(n) recursion stack).
+    The move count satisfies M(0) = 0, M(1) = 1, M(2) = 2 and
+    M(k) = M(k - 1) + 2 * M(k - 2) + 1 for k >= 3.
+    Its closed form is floor((2^(k + 1) - 1) / 3).
+
+Complexity:
+    Theta(2^n) time and output space, with O(n) additional stack space.
 """
 
 from typing import List, Tuple
 
 
 def turnOffSwitches(n: int) -> Tuple[int, List[int]]:
-    """Turn off all n security switches in the minimum number of moves.
+    """Return the shortest legal move sequence from all on to all off.
 
     Args:
-        n: Number of security switches (n >= 0).
+        n: Number of switches, numbered from zero at the left.
 
     Returns:
-        A tuple (minMoves, toggles):
-            - minMoves: Minimum number of single-switch toggles required.
-            - toggles: Exact sequence of 0-based switch indices toggled.
+        (minMoves, toggles), where toggles lists the zero-based indices to
+        flip in order. Each occurrence flips one switch.
+
+    Raises:
+        ValueError: n is negative.
     """
     if n < 0:
         raise ValueError(f"Number of switches n must be non-negative, got {n}.")

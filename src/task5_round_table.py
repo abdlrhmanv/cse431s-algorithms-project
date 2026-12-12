@@ -1,50 +1,43 @@
-"""Task 5 — King Arthur's Round Table (Required Technique: Dynamic Programming).
+"""Task 5 — King Arthur's Round Table.
 
-Seat n > 2 knights around a circular table so that every pair of adjacent
-knights are friends. Friendship is mutual (symmetric adjacency matrix), and
-every knight has at least n/2 friends (Dirac's theorem guarantees a Hamiltonian
-cycle always exists).
+Technique:
+    Held-Karp bitmask dynamic programming.
 
-Dynamic Programming Formulation (Held-Karp Bitmask DP):
-    Fix knight 0 as the anchor of the circular seating (eliminating rotational
-    symmetry).
-    State:
-        dp[mask] = bitmask of knights u in 'mask' such that there exists a
-                   valid friendship path starting at 0, visiting the exact
-                   subset of knights in 'mask', and ending at u.
-        parent[(mask, u)] = predecessor knight immediately before u on such a path.
-    Base Case:
-        dp[1 << 0] = (1 << 0)   (path [0])
-    Transition:
-        For each mask containing bit 0, and each reachable endpoint u in dp[mask]:
-            For each unvisited friend v (friends[u][v] == True and v not in mask):
-                next_mask = mask | (1 << v)
-                if not (dp[next_mask] & (1 << v)):
-                    dp[next_mask] |= (1 << v)
-                    parent[(next_mask, v)] = u
-    Goal:
-        With full_mask = (1 << n) - 1, find any u != 0 in dp[full_mask] such
-        that friends[u][0] is True (closing the circular table), and backtrack
-        using parent pointers to reconstruct the seating.
+Problem:
+    Seat n > 2 knights in a circle so all adjacent knights are friends.
+    The friendship graph is undirected and has minimum degree at least n/2.
 
-Time Complexity:  O(n^2 * 2^n)
-Space Complexity: O(n * 2^n)
+Algorithm:
+    Anchor the seating at knight 0. For each subset mask, dp[mask] stores
+    the possible endpoints of a friendship path that starts at 0 and
+    visits exactly that subset. Extend an endpoint only to an unvisited
+    friend and record its predecessor for each new (mask, endpoint).
+    At the full mask, select an endpoint that is friends with knight 0
+    and reconstruct the seating by following predecessors.
+
+Complexity:
+    O(n^2 * 2^n) time to extend the subset paths and O(n * 2^n) space for
+    reachable endpoints and their predecessors.
 """
 
 from typing import Dict, List, Sequence, Tuple
 
 
 def seatKnights(n: int, friends: Sequence[Sequence[bool]]) -> List[int]:
-    """Find a valid circular seating for n knights using Held-Karp Dynamic Programming.
+    """Return a valid circular seating that starts at knight zero.
 
     Args:
-        n: Number of knights (n > 2).
-        friends: n x n symmetric boolean matrix where friends[i][j] is True iff
-                 knight i and knight j are friends.
+        n: Number of knights, greater than two.
+        friends: Symmetric n-by-n Boolean adjacency matrix. A true entry
+            means the two distinct knights are friends.
 
     Returns:
-        A list of n knight indices (0..n-1) in circular seating order such that
-        friends[seating[k]][seating[(k + 1) % n]] is True for all 0 <= k < n.
+        A permutation of the zero-based knight indices. Every consecutive
+        pair is friends, including the last and first knights.
+
+    Raises:
+        ValueError: n is too small, the matrix shape is invalid, or no seating
+            exists for the supplied graph.
     """
     if n <= 2:
         raise ValueError(f"Number of knights n must be > 2, got {n}.")

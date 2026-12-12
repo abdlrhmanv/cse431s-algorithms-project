@@ -1,4 +1,4 @@
-"""Task 4 — Point Coloring tests (Iterative Improvement).
+"""Task 4 — Point Coloring tests.
 
 Each case calls ``colorPoints(n, points)`` for ``n`` distinct 2D integer
 coordinates. The solver returns a list of ``n`` characters (``'B'`` or

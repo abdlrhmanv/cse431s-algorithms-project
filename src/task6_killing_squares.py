@@ -1,37 +1,24 @@
-"""Task 6 — Killing Squares (Required Technique: Dynamic Programming).
+"""Task 6 — Killing Squares.
 
-An n x n grid is formed from 2*n*(n + 1) toothpicks outlining all unit squares.
-Find a minimum-size set of toothpicks to remove so that the perimeter of every
-axis-aligned square of every size (1x1 up to nxn) is broken.
+Technique:
+    Top-down bitmask dynamic programming with memoization.
 
-Coordinate Convention for Toothpicks (row, col):
-    We embed the n x n grid into a (2n + 1) x (2n + 1) coordinate lattice:
-      - (2r, 2c)     : grid vertices (0 <= r <= n, 0 <= c <= n)
-      - (2r, 2c + 1) : horizontal toothpick on row r, col c (0 <= r <= n, 0 <= c < n)
-      - (2r + 1, 2c) : vertical toothpick on row r, col c   (0 <= r < n, 0 <= c <= n)
-      - (2r + 1, 2c + 1): center of unit square (r, c)
-    Every toothpick therefore has a unique 0-based (row, col) coordinate pair.
+Problem:
+    Remove the fewest toothpicks from an n-by-n grid so every axis-aligned
+    square, including squares larger than one cell, has a broken perimeter.
 
-Dynamic Programming Formulation (Top-Down Bitmask DP with Memoization):
-    Let S be the list of all M = n(n + 1)(2n + 1) / 6 squares in the n x n grid,
-    ordered by size (1x1 first, then 2x2, ..., nxn).
-    For each toothpick t, precompute covers[t] = bitmask of all squares whose
-    perimeter contains toothpick t.
+Algorithm:
+    Enumerate all M = n(n + 1)(2n + 1) / 6 squares and record the squares
+    each toothpick breaks. The DP state is a mask of intact squares. Any
+    solution must remove a toothpick from the perimeter of the first intact
+    square. Try each perimeter toothpick, clear the corresponding bits,
+    and memoize the cheapest choice. Use those choices to reconstruct the
+    answer. The first five minimum counts are 1, 3, 6, 9, and 14.
 
-    State:
-        mask = bitmask of squares whose perimeters are still completely intact.
-    Recurrence:
-        dp(0) = 0
-        For mask > 0, let s be the lowest-indexed unbroken square in mask.
-        Any valid solution must remove at least one toothpick t on perimeter(s):
-            dp(mask) = 1 + min_{t in perimeter(s)} dp(mask & ~covers[t])
-    Memoization caches each reachable 'mask' along with its optimal toothpick
-    choice, guaranteeing exact optimality (OEIS A072905: 1, 3, 6, 9, 12, ...).
-
-Time Complexity:  O(K * 4n) where K is the number of reachable bitmask states
-                  (bounded above by O(n * 2^M), M = n(n+1)(2n+1)/6; in practice
-                  K << 2^M: K = 2, 10, 123, 3598 for n = 1, 2, 3, 4).
-Space Complexity: O(K) for the memoization table.
+Complexity:
+    Enumerating all perimeters takes O(n^4) time and space. With K reachable
+    masks, the DP takes O(n * K) mask operations and O(K) memo entries.
+    The running time grows quickly with n.
 """
 
 from typing import Dict, List, Tuple
@@ -40,14 +27,18 @@ Toothpick = Tuple[int, int]
 
 
 def breakAllSquares(n: int) -> List[Toothpick]:
-    """Return a minimum-size set of toothpicks (row, col) breaking all squares.
+    """Return a minimum set of toothpicks that breaks every square.
 
     Args:
-        n: Grid dimension (n >= 1).
+        n: Grid dimension, at least one.
 
     Returns:
-        List of (row, col) coordinates in the (2n + 1) x (2n + 1) lattice
-        representing the minimum set of toothpicks to remove.
+        List of removed toothpicks as zero-based coordinates in a (2n + 1)
+        lattice. A horizontal toothpick is (2*r, 2*c + 1). A vertical one is
+        (2*r + 1, 2*c).
+
+    Raises:
+        ValueError: n is less than one.
     """
     if n < 1:
         raise ValueError(f"Grid size n must be >= 1, got {n}.")
